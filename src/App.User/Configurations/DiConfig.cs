@@ -1,4 +1,4 @@
-﻿using App.User.Providers;
+using App.User.Providers;
 using App.User.Providers.Interfaces;
 using App.User.Repositories;
 using App.User.Repositories.Interfaces;
@@ -28,7 +28,6 @@ public static class DiConfig
         ;
 
     public static IServiceCollection AddServices(this IServiceCollection services) => services
-        .AddScoped<IAuthService, AuthService>()
         .AddScoped<IUserService, UserService>()
         ;
 

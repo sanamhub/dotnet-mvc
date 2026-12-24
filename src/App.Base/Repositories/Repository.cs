@@ -1,7 +1,6 @@
-﻿using System.Linq.Expressions;
+using System.Linq.Expressions;
 using App.Base.Repositories.Interfaces;
 using App.Base.ValueObjects;
-using EFCore.BulkExtensions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 
@@ -34,39 +33,39 @@ public class Repository<T> : IRepository<T> where T : class
 
     public async Task<bool> NotExistsAsync(Expression<Func<T, bool>> predicate, CancellationToken cancellationToken = default) => !await GetQueryable(predicate).AnyAsync(cancellationToken);
 
-    public IEnumerable<T> Get(Expression<Func<T, bool>> filter = null, Func<IQueryable<T>, IOrderedQueryable<T>> orderBy = null, string includeProperties = "", int? pageNumber = null, int? pageSize = null, bool enableNoTracking = true, bool ignoreQueryFilters = false)
+    public IEnumerable<T> Get(Expression<Func<T, bool>>? filter = null, Func<IQueryable<T>, IOrderedQueryable<T>>? orderBy = null, string includeProperties = "", int? pageNumber = null, int? pageSize = null, bool enableNoTracking = true, bool ignoreQueryFilters = false)
     {
         return GetQueryable(filter, orderBy, includeProperties, pageNumber, pageSize, enableNoTracking, ignoreQueryFilters).ToList();
     }
 
-    public async Task<IEnumerable<T>> GetAsync(Expression<Func<T, bool>> filter = null, Func<IQueryable<T>, IOrderedQueryable<T>> orderBy = null, string includeProperties = "", int? pageNumber = null, int? pageSize = null, bool enableTracking = false, CancellationToken cancellationToken = default)
+    public async Task<IEnumerable<T>> GetAsync(Expression<Func<T, bool>>? filter = null, Func<IQueryable<T>, IOrderedQueryable<T>>? orderBy = null, string includeProperties = "", int? pageNumber = null, int? pageSize = null, bool enableTracking = false, CancellationToken cancellationToken = default)
     {
-        return await GetQueryable(filter, orderBy, includeProperties, pageNumber, pageSize, enableTracking).ToListAsync(cancellationToken);
+        return await GetQueryable(filter, orderBy, includeProperties, pageNumber, pageSize, !enableTracking).ToListAsync(cancellationToken);
     }
 
-    public T GetById(int id) => _dbSet.Find(id);
+    public T? GetById(long id) => _dbSet.Find(id);
 
-    public async Task<T> GetByIdAsync(long id) => await _dbSet.FindAsync(id);
+    public async Task<T?> GetByIdAsync(long id) => await _dbSet.FindAsync(id);
 
-    public int GetCount(Expression<Func<T, bool>> filter = null)
+    public int GetCount(Expression<Func<T, bool>>? filter = null)
     {
         IQueryable<T> query = _dbSet;
         if (filter != null) { return query.Where(filter).Count(); }
         else { return query.Count(); }
     }
 
-    public async Task<int> GetCountAsync(Expression<Func<T, bool>> filter = null, CancellationToken cancellationToken = default)
+    public async Task<int> GetCountAsync(Expression<Func<T, bool>>? filter = null, CancellationToken cancellationToken = default)
     {
         IQueryable<T> query = _dbSet;
         if (filter != null) { return await query.Where(filter).CountAsync(cancellationToken); }
         else { return await query.CountAsync(cancellationToken); }
     }
 
-    public T GetSingle(Expression<Func<T, bool>> predicate) => GetBaseQueryable().FirstOrDefault(predicate);
+    public T? GetSingle(Expression<Func<T, bool>> predicate) => GetBaseQueryable().FirstOrDefault(predicate);
 
-    public async Task<T> GetSingleAsync(Expression<Func<T, bool>> predicate, CancellationToken cancellationToken = default) => await GetBaseQueryable().FirstOrDefaultAsync(predicate, cancellationToken);
+    public async Task<T?> GetSingleAsync(Expression<Func<T, bool>> predicate, CancellationToken cancellationToken = default) => await GetBaseQueryable().FirstOrDefaultAsync(predicate, cancellationToken);
 
-    public IQueryable<T> GetQueryable(Expression<Func<T, bool>> filter = null, Func<IQueryable<T>, IOrderedQueryable<T>> orderBy = null, string includeProperties = "", int? pageNumber = default, int? pageSize = default, bool enableNoTracking = true, bool ignoreQueryFilters = false, bool? isActive = true)
+    public IQueryable<T> GetQueryable(Expression<Func<T, bool>>? filter = null, Func<IQueryable<T>, IOrderedQueryable<T>>? orderBy = null, string includeProperties = "", int? pageNumber = default, int? pageSize = default, bool enableNoTracking = true, bool ignoreQueryFilters = false)
     {
         IQueryable<T> query = enableNoTracking ? _dbSet.AsNoTracking() : _dbSet;
 
@@ -79,12 +78,6 @@ public class Repository<T> : IRepository<T> where T : class
         {
             query = query.Where(filter);
         }
-
-        // todo : check why not working
-        //if (isActive is not null)
-        //{
-        //    query = query.Where(x => x.IsActive == isActive);
-        //}
 
         var propertiesToInclude = includeProperties.Split(new char[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
         foreach (var includeProperty in propertiesToInclude)
@@ -105,21 +98,24 @@ public class Repository<T> : IRepository<T> where T : class
         return query;
     }
 
-    public async Task<List<T>> BulkDeleteAsync(List<T> entity, bool saveAndReturn = false, CancellationToken cancellationToken = default)
+    public async Task<List<T>> BulkDeleteAsync(List<T> entity, CancellationToken cancellationToken = default)
     {
-        await _context.BulkDeleteAsync(entity, new BulkConfig { SetOutputIdentity = saveAndReturn }, cancellationToken: cancellationToken);
+        _dbSet.RemoveRange(entity);
+        await _context.SaveChangesAsync(cancellationToken);
         return entity;
     }
 
-    public async Task<List<T>> BulkInsertAsync(List<T> entity, bool saveAndReturn = false, CancellationToken cancellationToken = default)
+    public async Task<List<T>> BulkInsertAsync(List<T> entity, CancellationToken cancellationToken = default)
     {
-        await _context.BulkInsertAsync(entity, new BulkConfig { SetOutputIdentity = saveAndReturn }, cancellationToken: cancellationToken);
+        _dbSet.AddRange(entity);
+        await _context.SaveChangesAsync(cancellationToken);
         return entity;
     }
 
-    public async Task<List<T>> BulkUpdateAsync(List<T> entity, bool saveAndReturn = false, CancellationToken cancellationToken = default)
+    public async Task<List<T>> BulkUpdateAsync(List<T> entity, CancellationToken cancellationToken = default)
     {
-        await _context.BulkUpdateAsync(entity, new BulkConfig { SetOutputIdentity = saveAndReturn }, cancellationToken: cancellationToken);
+        _dbSet.UpdateRange(entity);
+        await _context.SaveChangesAsync(cancellationToken);
         return entity;
     }
 

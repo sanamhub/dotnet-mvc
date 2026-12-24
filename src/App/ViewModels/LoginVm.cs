@@ -1,4 +1,4 @@
-﻿namespace App.ViewModels;
+namespace App.ViewModels;
 
 public class LoginVm
 {
@@ -6,5 +6,5 @@ public class LoginVm
     public string Password { get; set; } = default!;
     public bool RememberMe { get; set; }
 
-    public string WarnMessage { get; set; }
+    public string? WarnMessage { get; set; }
 }

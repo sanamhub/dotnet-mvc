@@ -1,4 +1,4 @@
-﻿using App.Security;
+using App.Security;
 using App.User.Dtos;
 using App.User.Exceptions;
 using App.User.Providers.Interfaces;
@@ -35,8 +35,6 @@ internal class UserValidator : IUserValidator
     {
         if (await _userRepository.NotExistsAsync(x => x.Email == email))
             throw new UserNotExistsException(email);
-
-        // todo: validate password or elsewhere
 
         return true;
     }

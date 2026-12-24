@@ -20,7 +20,7 @@ try
 
     app.Run();
 }
-catch (Exception ex)
+catch (Exception ex) when (ex is not HostAbortedException) // thrown on purpose by the EF tools
 {
     Log.Fatal(ex, "Host terminated unexpectedly");
     return 1;
