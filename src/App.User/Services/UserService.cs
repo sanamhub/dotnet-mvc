@@ -1,4 +1,4 @@
-﻿using App.Base.Uow.Interfaces;
+using App.Base.Uow.Interfaces;
 using App.Security;
 using App.User.Dtos;
 using App.User.Services.Interfaces;
@@ -40,7 +40,5 @@ internal class UserService : IUserService
     public async Task LoginAsync(UserDto dto)
     {
         await _userValidator.ValidateLoginAsync(dto);
-
-        // do stuff
     }
 }

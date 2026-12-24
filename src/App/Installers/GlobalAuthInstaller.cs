@@ -1,5 +1,6 @@
-﻿using App.Installers.Interfaces;
+using App.Installers.Interfaces;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Authorization;
 
 namespace App.Installers;
@@ -15,6 +16,7 @@ public class GlobalAuthInstaller : IInstaller
                              .Build();
 
             config.Filters.Add(new AuthorizeFilter(policy));
+            config.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
         });
     }
 }

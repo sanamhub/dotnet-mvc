@@ -1,4 +1,5 @@
-﻿using System.Security.Claims;
+using System.Security.Claims;
+using App.Base.Exceptions;
 using App.Base.Helpers;
 using App.User.Dtos;
 using App.User.Services.Interfaces;
@@ -14,32 +15,36 @@ namespace App.Controllers;
 [AllowAnonymous]
 public class AuthController : Controller
 {
+    private const string InvalidCredentials = "Invalid email or password.";
+    private const string AdminUsername = "admin";
+    private const string AdminEmail = "admin@example.com";
+
     private readonly ILogger<AuthController> _logger;
     private readonly IUserValidator _userValidator;
     private readonly IUserService _userService;
-    private readonly string _adminUsername;
-    private readonly string _adminEmail;
-    private readonly string _adminPassword;
+    private readonly IConfiguration _configuration;
+    private readonly IWebHostEnvironment _environment;
 
     public AuthController(
         ILogger<AuthController> logger,
         IUserValidator userValidator,
-        IUserService userService
+        IUserService userService,
+        IConfiguration configuration,
+        IWebHostEnvironment environment
         )
     {
         _logger = logger;
         _userValidator = userValidator;
         _userService = userService;
-        _adminUsername = "admin";
-        _adminEmail = "admin@app.com";
-        _adminPassword = "Admin@p1p2p3";
+        _configuration = configuration;
+        _environment = environment;
     }
 
     public IActionResult Login()
     {
         _logger.LogInformation("Landed to login page");
 
-        if (HttpContext.User?.Identity.IsAuthenticated == true)
+        if (HttpContext.User.Identity?.IsAuthenticated == true)
         {
             _logger.LogInformation("User already authenticated, redirecting");
             return RedirectToAction("Index", "Home");
@@ -63,10 +68,11 @@ public class AuthController : Controller
 
             return RedirectToAction("Index", "Home");
         }
-        catch (Exception ex)
+        catch (BaseException)
         {
+            // One message for every failure, so the form does not reveal which accounts exist.
             _logger.LogWarning("Login not successful");
-            return View(new LoginVm { WarnMessage = ex.Message });
+            return View(new LoginVm { WarnMessage = InvalidCredentials });
         }
 
         async Task ContextSignInAsync(LoginVm vm)
@@ -102,24 +108,24 @@ public class AuthController : Controller
         return RedirectToAction(nameof(Login));
     }
 
+    /// <summary>
+    /// Creates the first user on a developer machine. The password comes from Seed:AdminPassword.
+    /// </summary>
     public async Task<IActionResult> Seed()
     {
-        try
-        {
-            _logger.LogInformation("Seed initiated");
+        var password = _configuration["Seed:AdminPassword"];
+        if (!_environment.IsDevelopment() || string.IsNullOrWhiteSpace(password))
+            return NotFound();
 
-            using var txn = TxnScopeHelper.NewTxnScope;
-            if (await _userValidator.IsUserNotExistsAsync(_adminEmail))
-                await _userService.RegisterAsync(new UserDto(_adminUsername, _adminEmail, _adminPassword));
+        _logger.LogInformation("Seed initiated");
 
-            _logger.LogInformation("Seeding successful, redirecting to login");
+        using var txn = TxnScopeHelper.NewTxnScope;
+        if (await _userValidator.IsUserNotExistsAsync(AdminEmail))
+            await _userService.RegisterAsync(new UserDto(AdminUsername, AdminEmail, password));
+        txn.Complete();
 
-            return RedirectToAction(nameof(Login));
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, ex.Message);
-            return RedirectToAction(nameof(Login), new LoginVm { WarnMessage = ex.Message });
-        }
+        _logger.LogInformation("Seeding successful, redirecting to login");
+
+        return RedirectToAction(nameof(Login));
     }
 }

@@ -1,4 +1,4 @@
-﻿using System.Linq.Expressions;
+using System.Linq.Expressions;
 using App.Base.ValueObjects;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 
@@ -61,7 +61,7 @@ public interface IRepository<T> where T : class
     /// <param name="enableNoTracking"></param>
     /// <param name="ignoreQueryFilters"></param>
     /// <returns>Entity</returns>
-    IEnumerable<T> Get(Expression<Func<T, bool>> filter = null, Func<IQueryable<T>, IOrderedQueryable<T>> orderBy = null, string includeProperties = "", int? pageNumber = default, int? pageSize = default, bool enableNoTracking = true, bool ignoreQueryFilters = false);
+    IEnumerable<T> Get(Expression<Func<T, bool>>? filter = null, Func<IQueryable<T>, IOrderedQueryable<T>>? orderBy = null, string includeProperties = "", int? pageNumber = default, int? pageSize = default, bool enableNoTracking = true, bool ignoreQueryFilters = false);
 
     /// <summary>
     /// Get entity asyncronously
@@ -73,49 +73,49 @@ public interface IRepository<T> where T : class
     /// <param name="pageSize"></param>
     /// <param name="enableTracking"></param>
     /// <returns></returns>
-    Task<IEnumerable<T>> GetAsync(Expression<Func<T, bool>> filter = null, Func<IQueryable<T>, IOrderedQueryable<T>> orderBy = null, string includeProperties = "", int? pageNumber = default(int?), int? pageSize = default(int?), bool enableTracking = false, CancellationToken cancellationToken = default);
+    Task<IEnumerable<T>> GetAsync(Expression<Func<T, bool>>? filter = null, Func<IQueryable<T>, IOrderedQueryable<T>>? orderBy = null, string includeProperties = "", int? pageNumber = default(int?), int? pageSize = default(int?), bool enableTracking = false, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Get entity by id
     /// </summary>
     /// <param name="id">Id of the entity</param>
     /// <returns>Entity</returns>
-    T GetById(int id);
+    T? GetById(long id);
 
     /// <summary>
     /// Get eneity by id asyncronously
     /// </summary>
     /// <param name="id">Id of the entity</param>
     /// <returns>Entity</returns>
-    Task<T> GetByIdAsync(long id);
+    Task<T?> GetByIdAsync(long id);
 
     /// <summary>
     /// Get count of the rows in entity
     /// </summary>
     /// <param name="filter"></param>
     /// <returns>Count</returns>
-    int GetCount(Expression<Func<T, bool>> filter = null);
+    int GetCount(Expression<Func<T, bool>>? filter = null);
 
     /// <summary>
     /// Get count of the rows in entity asyncronously
     /// </summary>
     /// <param name="filter"></param>
     /// <returns>Count</returns>
-    Task<int> GetCountAsync(Expression<Func<T, bool>> filter = null, CancellationToken cancellationToken = default);
+    Task<int> GetCountAsync(Expression<Func<T, bool>>? filter = null, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Get single row as per predicate
     /// </summary>
     /// <param name="predicate">Predicate defination</param>
     /// <returns>Entity</returns>
-    T GetSingle(Expression<Func<T, bool>> predicate);
+    T? GetSingle(Expression<Func<T, bool>> predicate);
 
     /// <summary>
     /// Get single row as per predicate asyncronously
     /// </summary>
     /// <param name="predicate">Predicate defination</param>
     /// <returns>Entity</returns>
-    Task<T> GetSingleAsync(Expression<Func<T, bool>> predicate, CancellationToken cancellationToken = default);
+    Task<T?> GetSingleAsync(Expression<Func<T, bool>> predicate, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// An instance of the data source control that was used to resolve the expression
@@ -128,31 +128,28 @@ public interface IRepository<T> where T : class
     /// <param name="enableNoTracking"></param>
     /// <param name="ignoreQueryFilters"></param>
     /// <returns>Entity</returns>
-    IQueryable<T> GetQueryable(Expression<Func<T, bool>> filter = null, Func<IQueryable<T>, IOrderedQueryable<T>> orderBy = null, string includeProperties = "", int? pageNumber = default, int? pageSize = default, bool enableNoTracking = true, bool ignoreQueryFilters = false, bool? isActive = true);
+    IQueryable<T> GetQueryable(Expression<Func<T, bool>>? filter = null, Func<IQueryable<T>, IOrderedQueryable<T>>? orderBy = null, string includeProperties = "", int? pageNumber = default, int? pageSize = default, bool enableNoTracking = true, bool ignoreQueryFilters = false);
 
     /// <summary>
     /// Delete records in bulk
     /// </summary>
     /// <param name="entity">Entity name</param>
-    /// <param name="saveAndReturn">Save and return or not, false by default</param>
     /// <returns></returns>
-    Task<List<T>> BulkDeleteAsync(List<T> entity, bool saveAndReturn = false, CancellationToken cancellationToken = default);
+    Task<List<T>> BulkDeleteAsync(List<T> entity, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Insert records in bulk
     /// </summary>
     /// <param name="entity">Entity name</param>
-    /// <param name="saveAndReturn">Save and return or not, false by default</param>
     /// <returns></returns>
-    Task<List<T>> BulkInsertAsync(List<T> entity, bool saveAndReturn = false, CancellationToken cancellationToken = default);
+    Task<List<T>> BulkInsertAsync(List<T> entity, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Update records in bulk
     /// </summary>
     /// <param name="entity">Entity name</param>
-    /// <param name="saveAndReturn">Save and return or not, false by default</param>
     /// <returns></returns>
-    Task<List<T>> BulkUpdateAsync(List<T> entity, bool saveAndReturn = false, CancellationToken cancellationToken = default);
+    Task<List<T>> BulkUpdateAsync(List<T> entity, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Get tracked entries on a entity

@@ -1,4 +1,5 @@
-﻿using App.User.Providers.Interfaces;
+using App.User.Exceptions;
+using App.User.Providers.Interfaces;
 using App.User.Repositories.Interfaces;
 
 namespace App.User.Providers;
@@ -16,6 +17,7 @@ internal class UserProvider : IUserProvider
 
     public async Task<string> GetPasswordAsync(string email)
     {
-        return (await _userRepository.GetSingleAsync(x => x.Email == email)).Email;
+        return (await _userRepository.GetSingleAsync(x => x.Email == email))?.Password
+            ?? throw new UserNotExistsException(email);
     }
 }
